@@ -136,10 +136,11 @@ def simulate(Z_toy=3.0, dr=0.1, dt=1e-22, r_max=200.0, absorber=True, n_frames=1
        i hbar (u_new - u_old)/dt = H (u_new + u_old)/2
        which rearranges to (1 + i dt H/(2 hbar)) u_new = (1 - i dt H/(2 hbar)) u_old.
        Both matrices have |eigenvalue| ratio exactly 1, so the norm is kept.
-       alpha = 1j * dt / (2.0 * physics.HBAR)
+       Below, alpha = i dt/(2 hbar).
        solve_banded wants the three diagonals of the left matrix in rows:
       row 0 = upper diagonal (first entry unused), row 1 = main diagonal,
       row 2 = lower diagonal (last entry unused)"""
+    alpha = 1j * dt / (2.0 * physics.HBAR)
     banded = np.zeros((3, n_points), dtype=complex)
     banded[0, 1:] = alpha * H_off
     banded[1, :] = 1.0 + alpha * H_diagonal
