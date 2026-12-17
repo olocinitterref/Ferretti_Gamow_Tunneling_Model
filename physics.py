@@ -3,7 +3,8 @@ for alpha_emitters.csv. Every other file imports from here.
 
  Equations:
    The alpha moves freely inside radius R and meets a pure Coulomb barrier V(r) = 2 Z_d e^2 / r (potential due to Coulomb) outside R (zero angular momentum).
-   Gamow factor  G = integral_R^b sqrt(2 mu (V(r) - Q)) / hbar dr (probability factor for two nuclear particles' chance of overcoming the Coulomb barrier in order to undergo nuclear reactions, for example in nuclear fusion.)
+   Gamow factor  G = integral_R^b sqrt(2 mu (V(r) - Q)) / hbar dr 
+   (probability factor for two nuclear particles' chance of overcoming the Coulomb barrier in order to undergo nuclear reactions, for example in nuclear fusion.)
    Exact value   G = sqrt(2 mu Q)/hbar * b * [arccos(sqrt x) - sqrt(x(1-x))], x = R/b
    Decay rate:
        lambda = v/(2R) * exp(-2G) --> speed divided by the diameter the alpha particle travels within the nucleus is 
@@ -29,8 +30,6 @@ C_LIGHT = 2.998e23        # speed of light in fm/s
 
 def reduced_mass(A_d):
     """Reduced mass of the alpha + daughter system.
-
-    mu = m_alpha * A_d / (A_d + 4)
     Input:  A_d = mass number of the daughter nucleus
     Output: mu c^2 in MeV
     """
@@ -40,12 +39,11 @@ def reduced_mass(A_d):
 
 def nuclear_radius(A_d, r0):
     """Radius where the alpha leaves the nucleus.
-
     R = r0 * (A_d^(1/3) + 4^(1/3))
+    r0 is the radius parameter: a length in femtometres that sets how big the model makes the nucleus.
     Inputs: A_d = daughter mass number, r0 = radius parameter in fm
     Output: R in fm
     """
-    # touching-spheres radius: daughter radius plus alpha radius
     return r0 * (A_d ** (1.0 / 3.0) + 4.0 ** (1.0 / 3.0))
 
 
@@ -72,22 +70,13 @@ def outer_turning_point(Z_d, Q):
 
 
 def gamow_exact(Z_d, A_d, Q, r0):
-    """Exact Gamow factor for a pure Coulomb barrier.
+    """Analytical Gamow factor for a pure Coulomb barrier.
 
-    G = sqrt(2 mu Q)/hbar * b * [arccos(sqrt x) - sqrt(x (1 - x))],  x = R/b
+    Uses: G = sqrt(2 mu Q)/hbar * b * [arccos(sqrt x) - sqrt(x (1 - x))],  x = R/b
     Inputs: Z_d, A_d (daughter), Q in MeV, r0 in fm. Arrays work too.
     Output: G (dimensionless)
     """
-    # Derivation (pure Coulomb barrier, so the integral can be done by hand):
-    #   Q = V(b) = 2 Z_d e^2 / b, so V(r) - Q = Q (b/r - 1) and
-    #       G = sqrt(2 mu Q)/hbar * integral_R^b sqrt(b/r - 1) dr
-    #   Substitute r = b cos^2(theta), dr = -2 b cos(theta) sin(theta) dtheta:
-    #       sqrt(b/r - 1) = sqrt(1/cos^2 - 1) = tan(theta)
-    #       r = b  ->  theta = 0;   r = R  ->  theta_0 = arccos(sqrt(R/b))
-    #       integral = 2b * integral_0^theta_0 sin^2(theta) dtheta
-    #                = b [theta_0 - sin(theta_0) cos(theta_0)]
-    #   With x = R/b: cos(theta_0) = sqrt(x), sin(theta_0) = sqrt(1 - x), so
-    #       G = sqrt(2 mu Q)/hbar * b * [arccos(sqrt x) - sqrt(x (1 - x))]
+
     mu = reduced_mass(A_d)
     R = nuclear_radius(A_d, r0)
     b = outer_turning_point(Z_d, Q)
@@ -98,10 +87,9 @@ def gamow_exact(Z_d, A_d, Q, r0):
 
 
 def log10_half_life_from_G(G, Q, mu, R):
-    """log10 of the half-life in seconds, given the Gamow factor.
-
+    """log10 of the half-life in seconds, given the Gamow factor from gamow_exact. 
     lambda = v/(2R) exp(-2G), v = sqrt(2Q/mu), t_half = ln2/lambda, so
-    log10(t_half) = log10(ln2) - log10(v/(2R)) + 2G/ln(10)
+    log10(t_half) = log10(ln2) - log10(v/(2R)) + 2G/ln(10) --> this works
     Inputs: G, Q in MeV, mu = mu c^2 in MeV, R in fm
     Output: log10(t_half / 1 s)
     """
@@ -109,7 +97,7 @@ def log10_half_life_from_G(G, Q, mu, R):
     v = C_LIGHT * np.sqrt(2.0 * Q / mu)
     # assault frequency: the alpha hits the wall once per round trip 2R
     hit_rate = v / (2.0 * R)
-    # exp(-2G) is ~1e-38 for U-238, so add logarithms instead of multiplying;
+    # exp(-2G) is ~1e-38, limits of machine precision, for U-238 --> but we can add logarithms instead of multiplyin which is what happens here
     # 2*G because the probability is |amplitude|^2; /ln(10) turns ln into log10
     return np.log10(np.log(2.0)) - np.log10(hit_rate) + 2.0 * G / np.log(10.0)
 
