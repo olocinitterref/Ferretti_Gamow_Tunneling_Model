@@ -1,23 +1,18 @@
-# decay.py
-#
-# What it does:
-#   Solves the time-dependent radial Schrodinger equation
-#       i hbar du/dt = H u,   H = -hbar^2/(2 mu) d^2/dr^2 + V(r)
-#   (u = r * psi, zero angular momentum) with the Crank-Nicolson method, and
-#   watches an alpha particle leak out through a TOY BARRIER.
-#
-# Why a toy barrier:
-#   For real U-238 the alpha bounces once every ~1e-21 s but decays after
-#   ~1e17 s; nobody can take 1e38 time steps. So we keep U-238's radius R and
-#   reduced mass mu, but use V = 2 Z_toy e^2 / r outside R with Z_toy = 3, which
-#   gives a barrier thin enough to decay within ~1e-18 s.
-#
-# Methods:
-#   - starting state: lowest eigenvector of the tridiagonal H with a wall
-#     inside the barrier (lecture 7, eigenvalues), with E found by relaxation
-#     (lecture 8), because the wall position depends on E.
-#   - time steps: Crank-Nicolson (lecture 11-PDE), tridiagonal solve (lecture 7).
-#   - decay rate: straight-line least-squares fit of ln P vs t (lecture 13).
+""" This file solves the time-dependent radial Schrodinger equation
+       i hbar du/dt = H u,   H = -hbar^2/(2 mu) d^2/dr^2 + V(r)
+   (u = r * psi, zero angular momentum) with the Crank-Nicolson method, and
+   watches an alpha particle leak out through a TOY BARRIER.
+
+ Why a toy barrier:
+   For real U-238 the alpha bounces once every ~1e-21 s but decays after ~1e17 s; nobody can take 1e38 time steps. 
+   So we keep U-238's radius R and reduced mass mu, but use V = 2 Z_toy e^2 / r outside R with Z_toy = 3, which
+   gives a barrier thin enough to decay within ~1e-18 s.
+
+ Methods:
+   - starting state: lowest eigenvector of the tridiagonal H with a wall inside the barrier (lecture 7, eigenvalues),
+     with E found by relaxation (lecture 8 notes), because the wall position depends on E.
+   - time steps: Crank-Nicolson (lecture 11-PDE notes), tridiagonal solve (lecture 7).
+   - decay rate: straight-line least-squares fit of ln P vs t (lecture 13 notes)."""
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -34,7 +29,7 @@ HBAR_C_SQUARED = physics.HBAR_C ** 2                # MeV^2 fm^2
 
 def toy_potential(r, Z_toy, dr):
     """V(r) = 0 inside R, 2 Z_toy e^2 / r outside, half the barrier at r = R.
-
+    This uses a toy potential because the real potential of Z_d = 90 would exceed machine precision.
     Inputs: r = grid in fm, Z_toy = toy charge, dr = grid step in fm
     Output: V in MeV on the grid
     """
@@ -135,16 +130,16 @@ def simulate(Z_toy=3.0, dr=0.1, dt=1e-22, r_max=200.0, absorber=True, n_frames=1
     H_diagonal = 2.0 * K + V - 1j * W
     H_off = -K
 
-    # Crank-Nicolson (lecture 11): the lecture averages the explicit (FTCS)
-    # and implicit steps for the wave equation. Doing the same here, evaluate
-    # H u half at the old time and half at the new time:
-    #   i hbar (u_new - u_old)/dt = H (u_new + u_old)/2
-    # which rearranges to (1 + i dt H/(2 hbar)) u_new = (1 - i dt H/(2 hbar)) u_old.
-    # Both matrices have |eigenvalue| ratio exactly 1, so the norm is kept.
-    alpha = 1j * dt / (2.0 * physics.HBAR)
-    # solve_banded wants the three diagonals of the left matrix in rows:
-    #   row 0 = upper diagonal (first entry unused), row 1 = main diagonal,
-    #   row 2 = lower diagonal (last entry unused)
+    """In lecture 11, Crank-Nicolson averages the explicit (FTCS)
+       and implicit steps for the wave equation. I do the same here, 
+       evaluating H u half at the old time and half at the new time:
+       i hbar (u_new - u_old)/dt = H (u_new + u_old)/2
+       which rearranges to (1 + i dt H/(2 hbar)) u_new = (1 - i dt H/(2 hbar)) u_old.
+       Both matrices have |eigenvalue| ratio exactly 1, so the norm is kept.
+       alpha = 1j * dt / (2.0 * physics.HBAR)
+       solve_banded wants the three diagonals of the left matrix in rows:
+      row 0 = upper diagonal (first entry unused), row 1 = main diagonal,
+      row 2 = lower diagonal (last entry unused)"""
     banded = np.zeros((3, n_points), dtype=complex)
     banded[0, 1:] = alpha * H_off
     banded[1, :] = 1.0 + alpha * H_diagonal

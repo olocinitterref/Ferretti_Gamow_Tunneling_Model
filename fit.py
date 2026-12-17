@@ -1,20 +1,17 @@
-# fit.py
-#
-# What it does:
-#   Finds the radius parameter r0 three ways:
-#   1. bisection: the r0 that reproduces ONE nucleus's measured half-life,
-#      i.e. the root of log10(t_pred(r0)) - log10(t_meas) = 0   (lecture 8)
-#   2. golden_section: the r0 that minimizes the sum of squared residuals
-#      S(r0) = sum_i [log10 t_pred,i(r0) - log10 t_meas,i]^2 over all 53 nuclei
-#      (lecture 8, minimization)
-#   3. metropolis: Markov-chain Monte Carlo for r0 AND sigma, the typical model
-#      error in log10(t_half), with
-#      ln L = -S(r0)/(2 sigma^2) - N ln(sigma)        (lectures 10 and 13)
-#
-# Why 53 nuclei: one half-life fixes r0 exactly (bisection) but says nothing
-# about how far the model typically misses, so sigma needs many nuclei.
-#
-# The exact G from physics.py is used everywhere here, for speed.
+""" This file finds the radius parameter r0 three ways:
+  1. bisection: the r0 that reproduces ONE nucleus's measured half-life,
+      i.e. the root of log10(t_pred(r0)) - log10(t_meas) = 0   (lecture 8)
+  2. golden_section: the r0 that minimizes the sum of squared residuals
+      S(r0) = sum_i [log10 t_pred,i(r0) - log10 t_meas,i]^2 over all 53 nuclei
+      (lecture 8, minimization)
+  3. metropolis: Markov-chain Monte Carlo for r0 AND sigma, the typical model
+      error in log10(t_half), with
+      ln L = -S(r0)/(2 sigma^2) - N ln(sigma)        (lectures 10 and 13)
+
+Why 53 nuclei: one half-life fixes r0 exactly (bisection) but says nothing
+about how far the model typically misses, so sigma needs many nuclei.
+Here, sigma is how far a typical single nucleus is from the model, in log10(t½)
+The exact G from physics.py is used everywhere here, for speed."""
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -66,9 +63,9 @@ def r0_from_half_life(Z_parent, A_parent, Q, t_measured):
 
 
 def golden_section(f, x1, x4, tol=1e-6):
-    """Minimum of f(x) between x1 and x4 by golden ratio search (lecture 8).
+    """Minimum of f(x) between x1 and x4 by golden ratio search 
+    (go back to lecture 8 / newman for reference on how this works).
 
-    Point names follow the lecture: x1 < x2 < x3 < x4. Each step shrinks the
     bracket by 1/phi = 0.618 and reuses one old interior point.
     Inputs: f = function of one variable, x1 and x4 = bracket, tol = final width
     Output: x at the minimum
@@ -154,7 +151,7 @@ def metropolis(Z, A, Q, t_measured, r0_start, sigma_start, n_steps=20000,
 
 
 def mcmc_plots(chain_r0, chain_sigma, burn_in, r0_golden):
-    """Trace, histograms and r0-sigma scatter of the chain. Returns the figure."""
+    """Trace, histograms and r0-sigma scatter of the chain. Returns figure."""
     fig, axs = plt.subplots(2, 2, figsize=(10, 7))
     steps = np.arange(len(chain_r0))
     # trace: shows the burn-in and whether the chain wanders freely

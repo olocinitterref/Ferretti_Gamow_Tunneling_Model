@@ -23,7 +23,7 @@ import numpy as np
 # ---------------- constants ----------------
 HBAR_C = 197.327          # hbar*c in MeV fm
 HBAR = 6.5821e-22         # hbar in MeV s
-E2 = 1.43996              # e^2/(4 pi eps0) in MeV fm
+E2 = 1.43996              # e^2/(4 pi eps0) in MeV fm 
 M_ALPHA = 3727.38         # alpha-particle rest energy m_alpha c^2 in MeV
 C_LIGHT = 2.998e23        # speed of light in fm/s
 
@@ -38,9 +38,9 @@ def reduced_mass(A_d):
 
 
 def nuclear_radius(A_d, r0):
-    """Radius where the alpha leaves the nucleus.
-    R = r0 * (A_d^(1/3) + 4^(1/3))
-    r0 is the radius parameter: a length in femtometres that sets how big the model makes the nucleus.
+    """Radius where the alpha leaves the nucleus. This is the inner turning point where the alpha bounces back and forth.
+    R = r0 * (A_d^(1/3) + 4^(1/3)) --> r0 is calculated in fit.py
+    r0 is the radius parameter: a length in femtometres that sets how big the model makes the nucleus. 
     Inputs: A_d = daughter mass number, r0 = radius parameter in fm
     Output: R in fm
     """
@@ -49,8 +49,7 @@ def nuclear_radius(A_d, r0):
 
 def coulomb_potential(r, Z_d):
     """Coulomb barrier between the alpha (charge 2) and the daughter.
-
-    V(r) = 2 Z_d e^2 / r
+    calculating potential: V(r) = 2 Z_d e^2 / r
     Inputs: r in fm (number or array), Z_d = daughter charge number
     Output: V in MeV
     """
@@ -87,7 +86,7 @@ def gamow_exact(Z_d, A_d, Q, r0):
 
 
 def log10_half_life_from_G(G, Q, mu, R):
-    """log10 of the half-life in seconds, given the Gamow factor from gamow_exact. 
+    """THIS IS FOR AN ALREADY CALCULATED G, USEFUL FOR THE SINGLE ISOTOPES. log10 of the half-life in seconds, given the Gamow factor from gamow_exact. 
     lambda = v/(2R) exp(-2G), v = sqrt(2Q/mu), t_half = ln2/lambda, so
     log10(t_half) = log10(ln2) - log10(v/(2R)) + 2G/ln(10) --> this works
     Inputs: G, Q in MeV, mu = mu c^2 in MeV, R in fm
@@ -103,7 +102,7 @@ def log10_half_life_from_G(G, Q, mu, R):
 
 
 def log10_half_life(Z_parent, A_parent, Q, r0):
-    """Predicted log10(t_half / 1 s) for a parent nucleus, using the exact G.
+    """THIS COMPUTES G, IT'S MOSTLY FOR --ALL. Predicted log10(t_half / 1 s) for a parent nucleus, using the exact G.
 
     Inputs: Z_parent, A_parent (numbers or arrays), Q in MeV, r0 in fm
     Output: log10 of the half-life in seconds
@@ -119,8 +118,7 @@ def read_data(filename="alpha_emitters.csv"):
     """Read the table of alpha emitters.
 
     Input:  filename of the CSV (header line, then one nucleus per line)
-    Output: names (list of strings), Z_parent, A_parent, Q in MeV and
-            the measured alpha half-life in s (numpy arrays)
+    Output: names (list of strings), Z_parent, A_parent, Q in MeV and the measured alpha half-life in s (numpy arrays)
     """
     names = []
     Z_list = []

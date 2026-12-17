@@ -1,18 +1,20 @@
-# main.py
-#
-# What it does:
-#   Command-line front end for the project (same parse_args()/main() layout
-#   as HW5). It reads the options, checks them, and calls physics.py,
-#   fit.py and decay.py.
-#
-# Equations: the Gamow model in physics.py,
-#   t_half = ln2 / [ v/(2R) exp(-2G) ],  G = integral_R^b sqrt(2 mu (V - Q))/hbar dr
-#
-# Examples:
-#   py -3.12 main.py                        U-238: inputs, G, half-life, barrier plot
-#   py -3.12 main.py --isotope Ra-226       any isotope in the CSV
-#   py -3.12 main.py --Z 84 --A 210 --Q 5.4075 --half-life 1.1956e7
-#   py -3.12 main.py --all | --fit | --decay   [--save]
+"""Command-line front end for the project that reads the options, checks them, and calls physics.py,
+   fit.py and decay.py.
+
+ Equations: the Gamow model in physics.py,
+   t_half = ln2 / [ v/(2R) exp(-2G) ],  G = integral_R^b sqrt(2 mu (V - Q))/hbar dr
+ Users can call the program to either 
+    1. SINGLE ISOTOPE: provide the half-life and Coulomb barrier for a single isotope (which doesn't really use numerical methods), 
+    2. ALL: apply the formula to all 53 nuclei to generate the Geiger-Nuttall plot, showing the relation between
+       half-life and energy of the emitted alpha particle from a radioactive isotope. Uses a single r0 to show that the
+       greatly varying half-lives of radioactive isotopes can be predicted by this model.
+    3. FIT: uses golden section + MCMC to calculate the best-fit r0 of all radioactive isotopes in the dataset
+    4. DECAY: a simulation of an alpha particle escaping U-238 using a toy barrier to test the WKB approximation. 
+ Examples:
+   py -3.12 main.py                        U-238: inputs, G, half-life, barrier plot
+   py -3.12 main.py --isotope Ra-226       any isotope in the CSV
+   py -3.12 main.py --Z 84 --A 210 --Q 5.4075 --half-life 1.1956e7
+   py -3.12 main.py --all | --fit | --decay   [--save]"""
 
 import os
 import numpy as np
